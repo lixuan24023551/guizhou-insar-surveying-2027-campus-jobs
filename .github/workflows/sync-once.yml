@@ -1,0 +1,21 @@
+name: sync-once
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch data
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/K7WZzrtV7C" -o data/jobs.csv
+          curl -fsSL "https://aka.doubaocdn.com/s/cEI0jJcCvi" -o data/watchlist_and_excluded.csv
+          curl -fsSL "https://aka.doubaocdn.com/s/8Q9e49Sl7A" -o README.md
+      - name: Commit
+        run: |
+          git config user.name "lixuan24023551"
+          git config user.email "1979195918@qq.com"
+          git add data/jobs.csv data/watchlist_and_excluded.csv README.md
+          git commit -m "data: 2026-12-06 贵州轮核验（磷化截止更正09-27、新增中铁电气化局待关注）" || exit 0
+          git push
