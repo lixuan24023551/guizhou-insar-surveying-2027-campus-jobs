@@ -2,7 +2,7 @@ name: sync-once
 on: [push, workflow_dispatch]
 permissions:
   contents: write
-# guizhou sync 2026-12-16
+# guizhou sync 2026-12-16 retry1
 jobs:
   sync:
     runs-on: ubuntu-latest
