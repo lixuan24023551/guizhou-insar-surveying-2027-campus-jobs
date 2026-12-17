@@ -1,0 +1,25 @@
+name: sync-once
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+# guizhou sync 2026-12-17
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch files
+        run: |
+          set -e
+          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/GUJOroHTNL" -o data/jobs.csv
+          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/GDEhvT244f" -o data/watchlist_and_excluded.csv
+          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/Efuu2h5Jtf" -o README.md
+          wc -c data/jobs.csv data/watchlist_and_excluded.csv README.md
+      - name: Commit
+        run: |
+          git config user.name "lixuan24023551"
+          git config user.email "1979195918@qq.com"
+          git add data/jobs.csv data/watchlist_and_excluded.csv README.md
+          git commit -m "data: 2026-12-17 贵州版每日核查（成都局转已截止置底；安能一局复核；新增待关注贵州开源爆破）" || exit 0
+          git push
