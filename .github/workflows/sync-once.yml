@@ -2,20 +2,20 @@ name: sync-once
 on: [push, workflow_dispatch]
 permissions:
   contents: write
-# guizhou sync 2026-12-20 (retry-all-errors, attempt 2)
+# guizhou sync 2026-12-20 attempt 3
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Fetch files
         run: |
           set -e
           fetch() {
-            for i in 1 2 3 4 5; do
+            for i in 1 2 3 4 5 6; do
               curl -fsSL --connect-timeout 30 --retry 5 --retry-delay 3 --retry-all-errors "$1" -o "$2" && return 0
-              echo "attempt $i failed for $2"; sleep 8
+              echo "attempt $i failed for $2"; sleep 10
             done
             return 1
           }
