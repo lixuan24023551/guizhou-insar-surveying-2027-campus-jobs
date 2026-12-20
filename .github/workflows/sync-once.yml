@@ -2,19 +2,26 @@ name: sync-once
 on: [push, workflow_dispatch]
 permissions:
   contents: write
-# guizhou sync 2026-12-20
+# guizhou sync 2026-12-20 (retry-all-errors, attempt 2)
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - name: Fetch files
         run: |
           set -e
-          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/m3gAbxdeoC" -o data/jobs.csv
-          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/WHTBGTyvAG" -o data/watchlist_and_excluded.csv
-          curl -fsSL --retry 3 --retry-delay 2 "https://aka.doubaocdn.com/s/AlNprxibTL" -o README.md
+          fetch() {
+            for i in 1 2 3 4 5; do
+              curl -fsSL --connect-timeout 30 --retry 5 --retry-delay 3 --retry-all-errors "$1" -o "$2" && return 0
+              echo "attempt $i failed for $2"; sleep 8
+            done
+            return 1
+          }
+          fetch "https://aka.doubaocdn.com/s/m3gAbxdeoC" data/jobs.csv
+          fetch "https://aka.doubaocdn.com/s/WHTBGTyvAG" data/watchlist_and_excluded.csv
+          fetch "https://aka.doubaocdn.com/s/AlNprxibTL" README.md
           wc -c data/jobs.csv data/watchlist_and_excluded.csv README.md
       - name: Commit
         run: |
