@@ -1,0 +1,26 @@
+name: sync-live
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch files
+        run: |
+          set -e
+          curl -fsSL --connect-timeout 30 --retry 5 --retry-delay 3 --retry-all-errors -o data/jobs.csv "https://aka.doubaocdn.com/s/U2GFVlUkiq"
+          curl -fsSL --connect-timeout 30 --retry 5 --retry-delay 3 --retry-all-errors -o data/watchlist_and_excluded.csv "https://aka.doubaocdn.com/s/8WIez1FMKz"
+          curl -fsSL --connect-timeout 30 --retry 5 --retry-delay 3 --retry-all-errors -o README.md "https://aka.doubaocdn.com/s/6YWLDrliUp"
+          wc -c data/jobs.csv data/watchlist_and_excluded.csv README.md
+      - name: Commit
+        run: |
+          git config user.name lixuan24023551
+          git config user.email 1979195918@qq.com
+          git add data/jobs.csv data/watchlist_and_excluded.csv README.md
+          git commit -m "data: 2026-12-21 贵州版每日核查（主表22家无新增无状态变化；复核航天十院12-31、贵阳院、安能贵州、中煤总局；中建四局贵投秋招启动但专业不含测绘；待关注新增贵州神马勘测，共40条）" || exit 0
+          git push
