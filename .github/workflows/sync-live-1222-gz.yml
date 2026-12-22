@@ -1,0 +1,34 @@
+name: sync-live-1222-gz
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch updated text files from CDN
+        run: |
+          mkdir -p data scripts
+          curl -fsSL -o data/jobs.csv "https://aka.doubaocdn.com/s/UuqVRAGTcU"
+          curl -fsSL -o data/watchlist_and_excluded.csv "https://aka.doubaocdn.com/s/COeSbMFEfQ"
+          curl -fsSL -o README.md "https://aka.doubaocdn.com/s/CNzQX9xWvP"
+          curl -fsSL -o scripts/build_outputs.py "https://aka.doubaocdn.com/s/wjZbidOOTJ"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Validate and rebuild
+        run: python3 scripts/build_outputs.py
+      - name: Commit and push
+        run: |
+          git config user.name "lixuan24023551"
+          git config user.email "1979195918@qq.com"
+          git add data/jobs.csv data/watchlist_and_excluded.csv README.md scripts/build_outputs.py
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(gz): sync 2026-12-22 data (23 units, 40 watch/excluded)"
+          git push
