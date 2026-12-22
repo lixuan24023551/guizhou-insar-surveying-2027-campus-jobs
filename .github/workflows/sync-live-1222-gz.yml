@@ -16,10 +16,11 @@ jobs:
       - name: Fetch updated text files from CDN
         run: |
           mkdir -p data scripts
-          curl -fsSL -o data/jobs.csv "https://aka.doubaocdn.com/s/UuqVRAGTcU"
-          curl -fsSL -o data/watchlist_and_excluded.csv "https://aka.doubaocdn.com/s/COeSbMFEfQ"
-          curl -fsSL -o README.md "https://aka.doubaocdn.com/s/CNzQX9xWvP"
-          curl -fsSL -o scripts/build_outputs.py "https://aka.doubaocdn.com/s/wjZbidOOTJ"
+          fetch() { curl -fsSL --retry 8 --retry-all-errors --retry-delay 5 --connect-timeout 30 -o "$1" "$2"; }
+          fetch data/jobs.csv "https://aka.doubaocdn.com/s/UuqVRAGTcU"
+          fetch data/watchlist_and_excluded.csv "https://aka.doubaocdn.com/s/COeSbMFEfQ"
+          fetch README.md "https://aka.doubaocdn.com/s/CNzQX9xWvP"
+          fetch scripts/build_outputs.py "https://aka.doubaocdn.com/s/wjZbidOOTJ"
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Validate and rebuild
