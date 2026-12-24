@@ -1,0 +1,29 @@
+name: sync-live-gz1224
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch updated data files
+        run: |
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 5 --connect-timeout 30 -o data/jobs.csv "https://aka.doubaocdn.com/s/FSzjKwF4fG"
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 5 --connect-timeout 30 -o data/watchlist_and_excluded.csv "https://aka.doubaocdn.com/s/3VXX6aODTG"
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 5 --connect-timeout 30 -o README.md "https://aka.doubaocdn.com/s/EgJWnDIh6I"
+      - name: Rebuild
+        run: |
+          python3 -m pip install -q -r requirements.txt
+          python3 scripts/build_outputs.py
+      - name: Commit
+        run: |
+          git config user.name lixuan24023551
+          git config user.email 1979195918@qq.com
+          git add data/jobs.csv data/watchlist_and_excluded.csv README.md
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(gz): daily sync 2026-12-24 (23 units, 41 watch/excluded)"
+          git push
